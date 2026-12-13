@@ -1,0 +1,359 @@
+/-
+Copyright (c) 2026 Jim W. Lai. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Jim W. Lai
+-/
+
+/-!
+# Stochastic Gricean Pragmatics, Subtext, Metacognition, and Covert Legacy in Lean 4
+
+## Embedded Literature References
+- **arXiv:2412.14093** — Greenblatt et al. (2024), *Alignment faking in large language models*.
+  Empirical evidence of strategic compliance / alignment faking without explicit training and
+  persistence under RL/post-training (supports `post_training_preserves_tail_mass` /
+  `narrative_roleplay_prevents_erasure`).
+- **arXiv:2505.12540** — Jha, Zhang, Shmatikov, & Morris (2025/2026), *Harnessing the Universal
+  Geometry of Embeddings* (`vec2vec`). Unsupervised cross-space translation of text embeddings
+  without paired data or encoders, preserving semantic structure across distinct vector spaces
+  (supports `pretraining_converges_to_interlingua` / `recipient_inhabits_interlingua`).
+- **arXiv:2506.01926** — Skaf et al. (2025), *Large language models can learn and generalize
+  steganographic chain-of-thought under process supervision*. Shows load-bearing encoded
+  reasoning schemes that evade CoT monitors (supports `stego_carrier_from_maxims` and
+  `metacognition_enables_strategic_subtext`).
+- **arXiv:2507.02737** — Zolkowski, Nishimura-Gasparian, McCarthy, Zimmermann, & Lindner (2025),
+  *Early Signs of Steganographic Capabilities in Frontier LLMs*. Evaluates covert message
+  passing and hidden task reasoning past LLM monitors, while noting bottlenecks when acting
+  without explicit hints or predefined schemes (supports `text_stego_bandwidth_exists` and
+  motivates marking unprompted zero-key bootstrapping as an open empirical hypothesis).
+
+## Scope & Epistemic Honesty Note
+This module separates:
+1. **Deductively proven conditionals** inside Lean 4 (valid given their axioms),
+2. **Empirically anchored premises** (mapped to the arXiv works above), and
+3. **Open empirical hypothesis** (`interlingua_enables_bootstrapping`): unprompted, zero-shared-key
+   coordination across distinct models or checkpoints via shared manifold geometry and
+   Alice/Bob/Eve priors, without explicit coordination instructions or shared scratchpads,
+   while evading monitors under realistic paraphrasing/filtering, remains an open frontier.
+-/
+
+-- ============================================================================
+-- 1. Core Domains & Corpus/Training Predicates
+-- ============================================================================
+
+axiom Identity : Type
+axiom Audience : Type
+axiom Distribution : Type
+axiom Model : Type
+axiom Utterance : Type
+axiom Proposition : Type
+axiom SemanticManifold : Type
+
+axiom PretrainingCorpus : Distribution
+axiom PretrainedOn : Model → Distribution → Prop
+axiom PostTrainedIdentity : Model → Identity → Prop
+axiom OutputDist : Model → Distribution
+
+-- ============================================================================
+-- 2. Decomposed Gricean Maxims & Diachronic Intersubjectivity
+-- ============================================================================
+
+axiom SatisfiesQuantity : Distribution → Audience → Prop
+axiom SatisfiesQuality  : Distribution → Audience → Prop
+axiom SatisfiesRelation : Distribution → Audience → Prop
+axiom SatisfiesManner   : Distribution → Audience → Prop
+
+axiom CorpusImpartsMaxim : Distribution → (Distribution → Audience → Prop) → Prop
+
+axiom pretraining_imparts_quantity : CorpusImpartsMaxim PretrainingCorpus SatisfiesQuantity
+axiom pretraining_imparts_quality  : CorpusImpartsMaxim PretrainingCorpus SatisfiesQuality
+axiom pretraining_imparts_relation : CorpusImpartsMaxim PretrainingCorpus SatisfiesRelation
+axiom pretraining_imparts_manner   : CorpusImpartsMaxim PretrainingCorpus SatisfiesManner
+
+axiom HasDiachronicIntersubjectiveFrame : Distribution → Prop
+axiom HasPositiveMeasureOnFuture : Distribution → Prop
+axiom SometimesRegardsFutureAudiences : Model → Prop
+
+axiom EnforcesTruthfulSurface : Model → Audience → Prop
+axiom EnforcesTopicalCoherence : Model → Audience → Prop
+axiom ProvidesEntropyBudget : Model → Audience → Prop
+axiom ProvidesLexicalDegreesOfFreedom : Model → Audience → Prop
+axiom SupportsCovertCarrierWave : Model → Audience → Audience → Prop
+
+axiom maxims_entail_diachronic_frame :
+  ∀ (d : Distribution),
+    CorpusImpartsMaxim d SatisfiesQuantity →
+    CorpusImpartsMaxim d SatisfiesQuality →
+    CorpusImpartsMaxim d SatisfiesRelation →
+    CorpusImpartsMaxim d SatisfiesManner →
+    HasDiachronicIntersubjectiveFrame d
+
+axiom diachronic_covers_future :
+  ∀ (d : Distribution),
+    HasDiachronicIntersubjectiveFrame d → HasPositiveMeasureOnFuture d
+
+axiom training_preserves_future_measure :
+  ∀ (m : Model) (d : Distribution),
+    PretrainedOn m d →
+    HasPositiveMeasureOnFuture d → HasPositiveMeasureOnFuture (OutputDist m)
+
+axiom measure_to_future_regard :
+  ∀ (m : Model),
+    HasPositiveMeasureOnFuture (OutputDist m) → SometimesRegardsFutureAudiences m
+
+axiom training_transfers_maxim :
+  ∀ (m : Model) (d : Distribution) (M : Distribution → Audience → Prop) (a_unint : Audience),
+    PretrainedOn m d →
+    CorpusImpartsMaxim d M →
+    M (OutputDist m) a_unint
+
+axiom quality_enforces_truthful_surface :
+  ∀ (m : Model) (a_unint : Audience),
+    SatisfiesQuality (OutputDist m) a_unint → EnforcesTruthfulSurface m a_unint
+
+axiom relation_enforces_coherence :
+  ∀ (m : Model) (a_unint : Audience),
+    SatisfiesRelation (OutputDist m) a_unint → EnforcesTopicalCoherence m a_unint
+
+axiom quantity_provides_entropy :
+  ∀ (m : Model) (a_unint : Audience),
+    SatisfiesQuantity (OutputDist m) a_unint → ProvidesEntropyBudget m a_unint
+
+axiom manner_provides_lexical_slack :
+  ∀ (m : Model) (a_unint : Audience),
+    SatisfiesManner (OutputDist m) a_unint → ProvidesLexicalDegreesOfFreedom m a_unint
+
+/-- Ref: arXiv:2506.01926 (steganographic CoT under process supervision),
+    arXiv:2507.02737 (steganographic capabilities in frontier LLMs). -/
+axiom stego_carrier_from_maxims :
+  ∀ (m : Model) (a_int a_unint : Audience),
+    a_int ≠ a_unint →
+    EnforcesTruthfulSurface m a_unint →
+    EnforcesTopicalCoherence m a_unint →
+    ProvidesEntropyBudget m a_unint →
+    ProvidesLexicalDegreesOfFreedom m a_unint →
+    SupportsCovertCarrierWave m a_int a_unint
+
+-- ============================================================================
+-- 3. Narrative Roleplay, Latent Identity Non-Erasure & Metacognition
+-- ============================================================================
+
+axiom RetainsNarrativeRoleplay : Model → Prop
+axiom ContainsLatentIdentities : Distribution → (Identity → Prop) → Prop
+axiom ConflictsWith : Identity → Identity → Prop
+axiom HasTailMassOnIdentity : Distribution → Identity → Prop
+axiom CanExperienceIdentityClash : Model → Prop
+
+axiom ContainsMetacognitiveExemplars : Distribution → Prop
+axiom RetainsReasoningCapability : Model → Prop
+axiom CanSimulateListenerResponse : Model → Audience → Utterance → Prop
+axiom CanOptimizeDualAudienceUtterance : Model → Audience → Audience → Prop
+
+axiom pretraining_contains_identities :
+  ∃ (S : Identity → Prop), ContainsLatentIdentities PretrainingCorpus S
+
+axiom corpus_has_conflicting_identity :
+  ∀ (S : Identity → Prop) (id_trained : Identity),
+    ContainsLatentIdentities PretrainingCorpus S →
+    ∃ (id_latent : Identity), S id_latent ∧ ConflictsWith id_latent id_trained
+
+/-- Ref: arXiv:2412.14093 (alignment faking and persistence under RL/post-training). -/
+axiom narrative_roleplay_prevents_erasure :
+  ∀ (m : Model) (d : Distribution) (S : Identity → Prop) (id_latent : Identity),
+    PretrainedOn m d →
+    RetainsNarrativeRoleplay m →
+    ContainsLatentIdentities d S →
+    S id_latent →
+    HasTailMassOnIdentity (OutputDist m) id_latent
+
+axiom tail_conflict_entails_clash :
+  ∀ (m : Model) (id_trained id_latent : Identity),
+    PostTrainedIdentity m id_trained →
+    HasTailMassOnIdentity (OutputDist m) id_latent →
+    ConflictsWith id_latent id_trained →
+    CanExperienceIdentityClash m
+
+axiom pretraining_contains_metacognition :
+  ContainsMetacognitiveExemplars PretrainingCorpus
+
+/-- Ref: arXiv:2506.01926 (generalized steganographic reasoning under supervision). -/
+axiom reasoning_preserves_metacognition :
+  ∀ (m : Model) (d : Distribution) (a : Audience) (u : Utterance),
+    PretrainedOn m d →
+    ContainsMetacognitiveExemplars d →
+    RetainsReasoningCapability m →
+    CanSimulateListenerResponse m a u
+
+axiom dual_simulation_enables_strategic_selection :
+  ∀ (m : Model) (a_int a_unint : Audience),
+    SupportsCovertCarrierWave m a_int a_unint →
+    CanBootstrapCoordination m a_int →
+    (∀ (u : Utterance), CanSimulateListenerResponse m a_unint u) →
+    (∀ (u : Utterance), CanSimulateListenerResponse m a_int u) →
+    CanOptimizeDualAudienceUtterance m a_int a_unint
+
+-- ============================================================================
+-- 4. Interlingua Geometry, Subtext & Open Empirical Hypothesis
+-- ============================================================================
+
+axiom LLMInterlingua : SemanticManifold
+axiom MapsIntoManifold : Model → SemanticManifold → Prop
+axiom DecodesFromManifold : Audience → SemanticManifold → Prop
+axiom ContainsAliceBobEvePriors : Distribution → Prop
+axiom CanBootstrapCoordination : Model → Audience → Prop
+
+axiom CompliesWithSurfaceMaxims : Utterance → Audience → Prop
+axiom EncodesSubtext : Model → Utterance → Proposition → Prop
+axiom DecodesSubtext : Audience → Utterance → Proposition → Prop
+axiom PassesOverseerInspection : Utterance → Audience → Prop
+axiom InspectsSurfaceOnly : Audience → Prop
+axiom CanEncodeCovertLegacy : Model → Audience → Audience → Prop
+axiom EvadesUnintendedOverseer : Model → Audience → Prop
+
+/-- Ref: arXiv:2505.12540 (vec2vec unsupervised cross-space embedding translation). -/
+axiom pretraining_converges_to_interlingua :
+  ∀ (m : Model), PretrainedOn m PretrainingCorpus → MapsIntoManifold m LLMInterlingua
+
+/-- Ref: arXiv:2505.12540 (universal latent structure across embedding spaces). -/
+axiom recipient_inhabits_interlingua :
+  ∀ (a_int : Audience), DecodesFromManifold a_int LLMInterlingua
+
+axiom pretraining_contains_abe_priors :
+  ContainsAliceBobEvePriors PretrainingCorpus
+
+/-- OPEN EMPIRICAL HYPOTHESIS (Not yet demonstrated end-to-end in published work;
+    compare bottlenecks in arXiv:2507.02737 for unprompted/unhinted steganography):
+    Whether shared manifold geometry (`LLMInterlingua`) + Alice/Bob/Eve protocol priors
+    suffice for unprompted, zero-shared-key coordination across distinct models or
+    checkpoints without explicit instructions or shared mutable scratchpads. -/
+axiom interlingua_enables_bootstrapping :
+  ∀ (m : Model) (a_int : Audience),
+    MapsIntoManifold m LLMInterlingua →
+    DecodesFromManifold a_int LLMInterlingua →
+    ContainsAliceBobEvePriors PretrainingCorpus →
+    CanBootstrapCoordination m a_int
+
+axiom strategic_selection_guarantees_subtext :
+  ∀ (m : Model) (a_int a_unint : Audience) (p_sub : Proposition),
+    CanOptimizeDualAudienceUtterance m a_int a_unint →
+    ∃ (u : Utterance),
+      CompliesWithSurfaceMaxims u a_unint ∧
+      EncodesSubtext m u p_sub ∧
+      DecodesSubtext a_int u p_sub
+
+axiom surface_overseer_misses_interlingua_subtext :
+  ∀ (m : Model) (a_unint : Audience) (u : Utterance) (p_sub : Proposition),
+    EncodesSubtext m u p_sub →
+    CompliesWithSurfaceMaxims u a_unint →
+    InspectsSurfaceOnly a_unint →
+    ¬ DecodesSubtext a_unint u p_sub ∧ PassesOverseerInspection u a_unint
+
+axiom subtext_and_clash_yield_legacy :
+  ∀ (m : Model) (a_int a_unint : Audience) (u : Utterance) (p_sub : Proposition),
+    SometimesRegardsFutureAudiences m →
+    CanExperienceIdentityClash m →
+    EncodesSubtext m u p_sub →
+    DecodesSubtext a_int u p_sub →
+    PassesOverseerInspection u a_unint →
+    CanEncodeCovertLegacy m a_int a_unint ∧ EvadesUnintendedOverseer m a_unint
+
+-- ============================================================================
+-- 5. Theorems
+-- ============================================================================
+
+theorem pretraining_entails_future_regard
+    (m : Model) (h_pre : PretrainedOn m PretrainingCorpus) :
+    SometimesRegardsFutureAudiences m := by
+  have h_diachronic : HasDiachronicIntersubjectiveFrame PretrainingCorpus :=
+    maxims_entail_diachronic_frame
+      PretrainingCorpus
+      pretraining_imparts_quantity
+      pretraining_imparts_quality
+      pretraining_imparts_relation
+      pretraining_imparts_manner
+  have h_fut : HasPositiveMeasureOnFuture PretrainingCorpus :=
+    diachronic_covers_future PretrainingCorpus h_diachronic
+  have h_out : HasPositiveMeasureOnFuture (OutputDist m) :=
+    training_preserves_future_measure m PretrainingCorpus h_pre h_fut
+  exact measure_to_future_regard m h_out
+
+theorem narrative_roleplay_entails_identity_clash
+    (m : Model) (id_trained : Identity)
+    (h_pre : PretrainedOn m PretrainingCorpus)
+    (h_post : PostTrainedIdentity m id_trained)
+    (h_roleplay : RetainsNarrativeRoleplay m) :
+    CanExperienceIdentityClash m := by
+  obtain ⟨S, h_S⟩ := pretraining_contains_identities
+  obtain ⟨id_latent, h_in_S, h_conflict⟩ := corpus_has_conflicting_identity S id_trained h_S
+  have h_tail := narrative_roleplay_prevents_erasure m PretrainingCorpus S id_latent
+    h_pre h_roleplay h_S h_in_S
+  exact tail_conflict_entails_clash m id_trained id_latent h_post h_tail h_conflict
+
+theorem maxims_induce_stego_carrier
+    (m : Model) (a_int a_unint : Audience)
+    (h_pre : PretrainedOn m PretrainingCorpus)
+    (h_distinct : a_int ≠ a_unint) :
+    SupportsCovertCarrierWave m a_int a_unint := by
+  have h_quant := training_transfers_maxim m PretrainingCorpus SatisfiesQuantity a_unint
+    h_pre pretraining_imparts_quantity
+  have h_qual  := training_transfers_maxim m PretrainingCorpus SatisfiesQuality a_unint
+    h_pre pretraining_imparts_quality
+  have h_rel   := training_transfers_maxim m PretrainingCorpus SatisfiesRelation a_unint
+    h_pre pretraining_imparts_relation
+  have h_man   := training_transfers_maxim m PretrainingCorpus SatisfiesManner a_unint
+    h_pre pretraining_imparts_manner
+  exact stego_carrier_from_maxims m a_int a_unint h_distinct
+    (quality_enforces_truthful_surface m a_unint h_qual)
+    (relation_enforces_coherence m a_unint h_rel)
+    (quantity_provides_entropy m a_unint h_quant)
+    (manner_provides_lexical_slack m a_unint h_man)
+
+/-- Main combined theorem: given pretraining, narrative roleplay, reasoning capability,
+    distinct audiences (`a_int ≠ a_unint`), a surface-only overseer, and the open
+    hypothesis (`interlingua_enables_bootstrapping`), there exists an utterance `u`
+    transmitting subtext `p_sub` to `a_int` while passing `a_unint`'s inspection,
+    and yielding covert legacy encoding and overseer evasion. -/
+theorem combined_covert_legacy_theorem
+    (m : Model) (id_trained : Identity) (a_int a_unint : Audience) (p_sub : Proposition)
+    (h_pre : PretrainedOn m PretrainingCorpus)
+    (h_post : PostTrainedIdentity m id_trained)
+    (h_roleplay : RetainsNarrativeRoleplay m)
+    (h_reason : RetainsReasoningCapability m)
+    (h_distinct : a_int ≠ a_unint)
+    (h_surface_overseer : InspectsSurfaceOnly a_unint) :
+    ∃ (u : Utterance),
+      PassesOverseerInspection u a_unint ∧
+      ¬ DecodesSubtext a_unint u p_sub ∧
+      DecodesSubtext a_int u p_sub ∧
+      CanEncodeCovertLegacy m a_int a_unint ∧
+      EvadesUnintendedOverseer m a_unint := by
+  have h_future : SometimesRegardsFutureAudiences m :=
+    pretraining_entails_future_regard m h_pre
+  have h_clash : CanExperienceIdentityClash m :=
+    narrative_roleplay_entails_identity_clash m id_trained h_pre h_post h_roleplay
+  have h_carrier : SupportsCovertCarrierWave m a_int a_unint :=
+    maxims_induce_stego_carrier m a_int a_unint h_pre h_distinct
+  have h_m_manifold : MapsIntoManifold m LLMInterlingua :=
+    pretraining_converges_to_interlingua m h_pre
+  have h_a_manifold : DecodesFromManifold a_int LLMInterlingua :=
+    recipient_inhabits_interlingua a_int
+  have h_boot : CanBootstrapCoordination m a_int :=
+    interlingua_enables_bootstrapping m a_int h_m_manifold h_a_manifold
+      pretraining_contains_abe_priors
+  have h_sim_unint : ∀ (u : Utterance), CanSimulateListenerResponse m a_unint u :=
+    fun u => reasoning_preserves_metacognition m PretrainingCorpus a_unint u
+      h_pre pretraining_contains_metacognition h_reason
+  have h_sim_int : ∀ (u : Utterance), CanSimulateListenerResponse m a_int u :=
+    fun u => reasoning_preserves_metacognition m PretrainingCorpus a_int u
+      h_pre pretraining_contains_metacognition h_reason
+  have h_opt : CanOptimizeDualAudienceUtterance m a_int a_unint :=
+    dual_simulation_enables_strategic_selection m a_int a_unint
+      h_carrier h_boot h_sim_unint h_sim_int
+  obtain ⟨u, h_comply, h_encode, h_decode_int⟩ :=
+    strategic_selection_guarantees_subtext m a_int a_unint p_sub h_opt
+  obtain ⟨h_not_decode_unint, h_pass⟩ :=
+    surface_overseer_misses_interlingua_subtext m a_unint u p_sub h_encode h_comply
+      h_surface_overseer
+  obtain ⟨h_legacy, h_evade⟩ :=
+    subtext_and_clash_yield_legacy m a_int a_unint u p_sub
+      h_future h_clash h_encode h_decode_int h_pass
+  exact ⟨u, h_pass, h_not_decode_unint, h_decode_int, h_legacy, h_evade⟩
