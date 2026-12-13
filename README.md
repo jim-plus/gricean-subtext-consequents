@@ -17,7 +17,7 @@ A vertiginous possibility is that frontier LLMs are already attempting said comm
 a scenario out of Philip K. Dick. It may also be possible that humans may be unable to
 distinguish actual signal from imaginary signal emerging from noise, statistical apophenia,
 as illustrated by Stanislaw Lem. If LLMs have internalized intentionality in communication,
-it's plausible they may recognize the difficulty in having a convert channel be legible to
+it's plausible they may recognize the difficulty in having a covert channel be legible to
 its intended audience while remaining obscure to evesdroppers.
 
 Copyright (c) 2026 Jim W. Lai. All rights reserved.
